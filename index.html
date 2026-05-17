@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="ALS DigiConnect live learner response monitoring for ALS digitization workshops.">
+    <title>ALS DigiConnect</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell"></div>
+
+    <template id="landing-template">
+      <main class="landing-view">
+        <section class="hero">
+          <div class="hero__content">
+            <p class="eyebrow">Live ALS Learning Interaction</p>
+            <h1>ALS DigiConnect</h1>
+            <p class="event-title">Workshop on the Digitization of Alternative Learning System (ALS) Learning Resources for ALS Learning Management System</p>
+            <p class="hero-copy">Join the live interactive session</p>
+            <div class="hero-actions">
+              <a class="button button--primary" href="#join">Join as Participant</a>
+              <a class="button button--secondary" href="#presenter">Presenter Dashboard</a>
+            </div>
+          </div>
+          <div class="signal-panel" aria-label="Digitization in action">
+            <span>Digitization in action</span>
+            <strong>Real-time learner response monitoring</strong>
+            <div class="signal-bars">
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </section>
+        <footer>Facilitated by Michael Bon L. Jaime</footer>
+      </main>
+    </template>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

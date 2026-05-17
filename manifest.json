@@ -1,0 +1,18 @@
+{
+  "name": "ALS DigiConnect",
+  "short_name": "DigiConnect",
+  "description": "Live ALS learning interaction and real-time learner response monitoring.",
+  "theme_color": "#0f172a",
+  "background_color": "#020617",
+  "display": "standalone",
+  "start_url": "index.html",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Cpath d='M116 350 206 142h52l90 208h-58l-16-42h-86l-16 42h-56Zm88-88h54l-27-72-27 72Zm164 88V142h56v208h-56Z' fill='%2322d3ee'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
