@@ -316,6 +316,10 @@ function renderPresenter() {
       <div class="grid grid--dashboard">
         <section class="dashboard-main">
           <div class="card" id="overview-card"></div>
+          <div class="card" id="responses-card"></div>
+        </section>
+        <aside class="dashboard-main">
+          <div class="card" id="participants-card"></div>
           <div class="card">
             <p class="kicker">Create / Launch Question</p>
             <h2>Facilitate a live ALS learning interaction</h2>
@@ -344,12 +348,8 @@ function renderPresenter() {
               </div>
             </form>
           </div>
-          <div class="card" id="responses-card"></div>
-        </section>
-        <aside class="dashboard-main">
-          <div class="card" id="participants-card"></div>
-          <div class="card" id="analysis-card"></div>
           <div class="card" id="bank-card"></div>
+          <div class="card" id="analysis-card"></div>
         </aside>
       </div>
     </main>
