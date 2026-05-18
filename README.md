@@ -3,6 +3,7 @@
 ALS DigiConnect is a mobile-first Progressive Web App for the **Workshop on the Digitization of Alternative Learning System (ALS) Learning Resources for ALS Learning Management System**.
 
 Participants join with a simple profile, answer live questions, and responses appear instantly on the presenter dashboard through Firebase Firestore `onSnapshot` real-time listeners.
+The presenter dashboard also includes a participant roster with names, sub-offices, roles, and live scores.
 
 Resource Speaker: **Michael Bon L. Jaime**
 
@@ -45,6 +46,8 @@ participants
     fullName
     subOffice
     role
+    score
+    scoreUpdatedAt
     joinedAt
 
 responses
@@ -124,3 +127,4 @@ firebase deploy
 5. Share the URL or QR code with participants.
 6. Participants tap **Join as Participant**, enter their profile, and submit answers.
 7. Watch live responses, counts, ratings, and short-answer themes update instantly.
+8. Use the response scoring buttons to award or deduct points while the roster leaderboard updates live.

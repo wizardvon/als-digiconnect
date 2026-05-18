@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   onSnapshot,
   query,
   serverTimestamp,
@@ -52,6 +53,7 @@ let unsubscribeParticipants = null;
 let unsubscribeResponses = null;
 let currentQuestion = null;
 let currentResponses = [];
+let currentParticipants = [];
 
 function makeId(prefix) {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -145,11 +147,14 @@ function renderJoin() {
 async function handleJoin(event) {
   event.preventDefault();
   const participantId = localStorage.getItem("alsParticipantId") || makeId("participant");
+  const existingParticipant = await getDoc(doc(db, "participants", participantId));
+  const existingScore = Number(existingParticipant.data()?.score || 0);
   const participant = {
     participantId,
     fullName: document.querySelector("#fullName").value.trim(),
     subOffice: document.querySelector("#subOffice").value.trim(),
     role: document.querySelector("#role").value,
+    score: existingParticipant.exists() ? existingScore : 0,
     joinedAt: serverTimestamp()
   };
 
@@ -342,6 +347,7 @@ function renderPresenter() {
           <div class="card" id="responses-card"></div>
         </section>
         <aside class="dashboard-main">
+          <div class="card" id="participants-card"></div>
           <div class="card" id="analysis-card"></div>
           <div class="card" id="bank-card"></div>
         </aside>
@@ -393,8 +399,10 @@ function watchPresenterData() {
   });
 
   unsubscribeParticipants = onSnapshot(collection(db, "participants"), (snapshot) => {
-    document.documentElement.dataset.participantCount = snapshot.size;
+    currentParticipants = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
     renderOverview();
+    renderParticipants();
+    renderResponses();
   });
 
   renderQuestionBank();
@@ -421,7 +429,9 @@ function watchCurrentResponses() {
 function renderPresenterStatic() {
   currentQuestion = null;
   currentResponses = [];
+  currentParticipants = [];
   renderOverview();
+  renderParticipants();
   renderResponses();
   renderAnalysis();
   renderQuestionBank();
@@ -430,12 +440,11 @@ function renderPresenterStatic() {
 function renderOverview() {
   const target = document.querySelector("#overview-card");
   if (!target) return;
-  const participantCount = Number(document.documentElement.dataset.participantCount || 0);
   target.innerHTML = `
     <p class="kicker">Session Overview</p>
     <h2>Real-time learner response monitoring</h2>
     <div class="stat-grid">
-      <div class="stat"><span class="stat-label">Participants</span><span class="stat-value">${participantCount}</span></div>
+      <div class="stat"><span class="stat-label">Participants</span><span class="stat-value">${currentParticipants.length}</span></div>
       <div class="stat"><span class="stat-label">Current Responses</span><span class="stat-value">${currentResponses.length}</span></div>
       <div class="stat"><span class="stat-label">Status</span><span class="stat-value">${escapeHtml(currentQuestion?.status || "Idle")}</span></div>
     </div>
@@ -443,6 +452,41 @@ function renderOverview() {
       <p class="kicker">Active question</p>
       <h2>${escapeHtml(currentQuestion?.text || "No active question launched.")}</h2>
     </div>
+  `;
+}
+
+function renderParticipants() {
+  const target = document.querySelector("#participants-card");
+  if (!target) return;
+  const sortedParticipants = [...currentParticipants].sort((a, b) => {
+    const scoreDiff = Number(b.score || 0) - Number(a.score || 0);
+    return scoreDiff || String(a.fullName || "").localeCompare(String(b.fullName || ""));
+  });
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <div>
+        <p class="kicker">Participant Scores</p>
+        <h2>Roster and leaderboard</h2>
+      </div>
+      <button class="button button--ghost button--small" type="button" id="reset-scores" ${sortedParticipants.length ? "" : "disabled"}>Reset</button>
+    </div>
+    <div class="participant-list">
+      ${sortedParticipants.length ? sortedParticipants.map(renderParticipantRow).join("") : `<div class="empty-state">Participants appear here after joining.</div>`}
+    </div>
+  `;
+  document.querySelector("#reset-scores")?.addEventListener("click", resetScores);
+}
+
+function renderParticipantRow(participant) {
+  return `
+    <article class="participant-row">
+      <div>
+        <strong>${escapeHtml(participant.fullName || "Unnamed participant")}</strong>
+        <div class="response-meta">${escapeHtml(participant.subOffice || "No sub-office")} &middot; ${escapeHtml(participant.role || "No role")}</div>
+      </div>
+      <span class="score-badge">${Number(participant.score || 0)} pts</span>
+    </article>
   `;
 }
 
@@ -468,16 +512,49 @@ function renderResponses() {
       ${currentResponses.length ? currentResponses.map(renderResponseCard).join("") : `<div class="empty-state">Waiting for participant responses.</div>`}
     </div>
   `;
+  document.querySelectorAll(".score-action").forEach((button) => {
+    button.addEventListener("click", () => {
+      updateScore(button.dataset.participantId, Number(button.dataset.scoreDelta));
+    });
+  });
 }
 
 function renderResponseCard(response) {
+  const participant = currentParticipants.find((item) => item.participantId === response.participantId || item.id === response.participantId);
+  const score = Number(participant?.score || 0);
   return `
     <article class="response-card">
-      <strong>${escapeHtml(response.fullName)}</strong>
-      <div class="response-meta">${escapeHtml(response.subOffice)} · ${escapeHtml(response.role)}</div>
+      <div class="response-card__header">
+        <div>
+          <strong>${escapeHtml(response.fullName)}</strong>
+          <div class="response-meta">${escapeHtml(response.subOffice)} &middot; ${escapeHtml(response.role)}</div>
+        </div>
+        <span class="score-badge">${score} pts</span>
+      </div>
       <p class="response-answer">${escapeHtml(response.answer)}</p>
+      <div class="score-actions" aria-label="Score ${escapeHtml(response.fullName)}">
+        <button class="button button--ghost button--small score-action" type="button" data-participant-id="${escapeHtml(response.participantId)}" data-score-delta="1">+1</button>
+        <button class="button button--ghost button--small score-action" type="button" data-participant-id="${escapeHtml(response.participantId)}" data-score-delta="5">+5</button>
+        <button class="button button--danger button--small score-action" type="button" data-participant-id="${escapeHtml(response.participantId)}" data-score-delta="-1">-1</button>
+      </div>
     </article>
   `;
+}
+
+async function updateScore(participantId, delta) {
+  if (!participantId || !Number.isFinite(delta)) return;
+  await setDoc(doc(db, "participants", participantId), {
+    score: increment(delta),
+    scoreUpdatedAt: serverTimestamp()
+  }, { merge: true });
+}
+
+async function resetScores() {
+  if (!currentParticipants.length || !confirm("Reset all participant scores to 0?")) return;
+  await Promise.all(currentParticipants.map((participant) => setDoc(doc(db, "participants", participant.participantId || participant.id), {
+    score: 0,
+    scoreUpdatedAt: serverTimestamp()
+  }, { merge: true })));
 }
 
 function renderOptionCounts(options, responses) {
